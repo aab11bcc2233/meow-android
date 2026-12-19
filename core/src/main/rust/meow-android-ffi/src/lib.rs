@@ -471,7 +471,15 @@ async fn start_engine_async(
         Arc::clone(&config.listeners.lan_acl),
         config.listeners.tcp_keepalive,
     );
-    lan_share_listener.set(lan_share).await?;
+    // LAN sharing is auxiliary: a taken 2080 must not take the whole
+    // engine (and the phone's own VPN) down with it. Log and start
+    // without the listener; flipping the switch off/on retries the
+    // bind, and the live flip reports its error to Settings.
+    if let Err(e) = lan_share_listener.set(lan_share).await {
+        logging::bridge_log(&format!(
+            "LAN sharing: not started ({e:#}); engine continues without it"
+        ));
+    }
 
     logging::bridge_log(&format!(
         "start_engine_async: all tasks spawned, handles={}",
