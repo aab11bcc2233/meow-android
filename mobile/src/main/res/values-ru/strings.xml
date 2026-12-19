@@ -242,6 +242,10 @@
     <string name="settings_builtin_dns">Встроенный DNS</string>
     <string name="settings_builtin_dns_desc">Не использовать DNS-серверы профиля, а обращаться к 119.29.29.29 и 223.5.5.5 по TCP</string>
     <string name="settings_builtin_dns_failed">Не удалось переключить DNS: %1$s</string>
+    <string name="settings_lan_share">Общий доступ по локальной сети</string>
+    <string name="settings_lan_share_desc">Разрешить другим устройствам в этой Wi-Fi сети работать через этот телефон (SOCKS5/HTTP, порт 2080)</string>
+    <string name="settings_lan_share_on">Доступ открыт на %1$s:2080 — укажите это как SOCKS5/HTTP прокси на другом устройстве</string>
+    <string name="settings_lan_share_failed">Не удалось переключить общий доступ по локальной сети: %1$s</string>
     <string name="settings_show_exit_ip">Показывать внешний IP</string>
     <string name="settings_show_exit_ip_desc">Определяет ваш внешний IP на вкладке «Главная» через ip.sb, ipwho.is или ipinfo.io</string>
     <string name="settings_start_on_boot">Запуск при включении</string>

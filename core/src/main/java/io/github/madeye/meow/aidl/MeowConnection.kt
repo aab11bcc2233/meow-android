@@ -141,6 +141,22 @@ class MeowConnection(private var listenForBandwidth: Boolean = false) : ServiceC
         }
     }
 
+    /**
+     * Puts the running VPN on Settings' "LAN sharing" position, blocking
+     * until it is applied. Null then, or when no VPN runs: its next start
+     * reads the store. Else why the listener did not follow.
+     */
+    fun setLanShare(enabled: Boolean): String? {
+        // Not bound: the :vpn process is restarting, and no VPN runs in it.
+        val service = service ?: return null
+        return try {
+            service.setLanShare(enabled)
+        } catch (_: RemoteException) {
+            // Gone with its process, and the VPN with it.
+            null
+        }
+    }
+
     /** The running session's stats; null when no VPN runs or `:vpn` is not bound. */
     fun sessionStats(): SessionStats? = try {
         service?.sessionStats

@@ -270,6 +270,10 @@
     <string name="settings_builtin_dns">\u200FDNS المدمج</string>
     <string name="settings_builtin_dns_desc">تجاهل خوادم DNS في ملف التعريف واستخدام 119.29.29.29 و223.5.5.5 عبر TCP</string>
     <string name="settings_builtin_dns_failed">تعذّر تبديل DNS: \u2068%1$s\u2069</string>
+    <string name="settings_lan_share">المشاركة عبر الشبكة المحلية</string>
+    <string name="settings_lan_share_desc">السماح لأجهزة أخرى على شبكة Wi-Fi هذه بالاتصال عبر هذا الهاتف (SOCKS5/HTTP، المنفذ 2080)</string>
+    <string name="settings_lan_share_on">تتم المشاركة على %1$s:2080 — أدخل هذا كوكيل SOCKS5/HTTP في الجهاز الآخر</string>
+    <string name="settings_lan_share_failed">تعذّر تبديل المشاركة عبر الشبكة المحلية: %1$s</string>
     <string name="settings_show_exit_ip">عرض عنوان IP الخارجي</string>
     <string name="settings_show_exit_ip_desc">يستعلم عن عنوان IP العام لديك عبر ip.sb أو ipwho.is أو ipinfo.io ويعرضه في «الرئيسية»</string>
     <string name="settings_start_on_boot">التشغيل عند بدء الجهاز</string>

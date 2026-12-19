@@ -218,6 +218,10 @@
     <string name="settings_builtin_dns">内置 DNS</string>
     <string name="settings_builtin_dns_desc">忽略配置里的 nameserver，改用 119.29.29.29 和 223.5.5.5（TCP）</string>
     <string name="settings_builtin_dns_failed">切换 DNS 失败：%1$s</string>
+    <string name="settings_lan_share">局域网共享</string>
+    <string name="settings_lan_share_desc">让同一 Wi-Fi 下的其他设备通过本机代理（SOCKS5/HTTP，端口 2080）</string>
+    <string name="settings_lan_share_on">已在 %1$s:2080 共享 — 在其他设备上填这个 SOCKS5/HTTP 代理地址</string>
+    <string name="settings_lan_share_failed">切换局域网共享失败：%1$s</string>
     <string name="settings_show_exit_ip">显示出口 IP</string>
     <string name="settings_show_exit_ip_desc">在首页通过 ip.sb、ipwho.is 或 ipinfo.io 查询公网 IP</string>
     <string name="settings_start_on_boot">开机自启动</string>

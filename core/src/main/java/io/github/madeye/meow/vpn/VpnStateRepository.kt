@@ -91,6 +91,9 @@ class VpnStateRepository(
     /** See [MeowConnection.setBuiltinDns]; blocks, so not on Main. */
     fun applyBuiltinDns(enabled: Boolean): String? = connection.setBuiltinDns(enabled)
 
+    /** See [MeowConnection.setLanShare]; blocks, so not on Main. */
+    fun applyLanShare(enabled: Boolean): String? = connection.setLanShare(enabled)
+
     /** See [MeowConnection.sessionStats]; a binder call, so not on Main. */
     fun sessionStats(): SessionStats? = connection.sessionStats()
 }

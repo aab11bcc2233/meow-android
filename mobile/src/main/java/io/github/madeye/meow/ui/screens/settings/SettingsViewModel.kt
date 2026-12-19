@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.madeye.meow.boot.StartOnBootPreference
 import io.github.madeye.meow.preference.BuiltinDnsPreference
 import io.github.madeye.meow.preference.ExitIpPreference
+import io.github.madeye.meow.preference.LanSharePreference
 import io.github.madeye.meow.preference.ThemeMode
 import io.github.madeye.meow.preference.ThemeModePreference
 import io.github.madeye.meow.ui.util.AppVersions
@@ -30,6 +31,8 @@ data class SettingsUiState(
     val showExitIp: Boolean = false,
     /** Settings' "Built-in DNS" switch; a running VPN follows it. */
     val builtinDns: Boolean = true,
+    /** Settings' "LAN sharing" switch; a running VPN follows it. */
+    val lanShare: Boolean = false,
     /** Settings' "Start on boot" switch: connect the VPN once the device boots. */
     val startOnBoot: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -48,12 +51,14 @@ sealed interface SettingsEvent {
     data class UpToDate(val version: String) : SettingsEvent
     data class UpdateCheckFailed(val reason: String) : SettingsEvent
     data class BuiltinDnsFailed(val reason: String) : SettingsEvent
+    data class LanShareFailed(val reason: String) : SettingsEvent
 }
 
 class SettingsViewModel(
     private val versions: AppVersions,
     private val exitIp: ExitIpPreference,
     private val builtinDns: BuiltinDnsPreference,
+    private val lanShare: LanSharePreference,
     private val theme: ThemeModePreference,
     private val startOnBoot: StartOnBootPreference,
     /**
@@ -71,13 +76,20 @@ class SettingsViewModel(
     private val _events = MutableSharedFlow<SettingsEvent>(extraBufferCapacity = 4)
     val events: SharedFlow<SettingsEvent> = _events.asSharedFlow()
 
-    /** The switches, as (show exit IP, built-in DNS, start on boot). */
+    private data class Switches(
+        val showExitIp: Boolean,
+        val builtinDns: Boolean,
+        val lanShare: Boolean,
+        val startOnBoot: Boolean,
+    )
+
     private val switches = combine(
         exitIp.enabled,
         builtinDns.enabled,
+        lanShare.enabled,
         startOnBoot.enabled,
-    ) { showExitIp, builtin, onBoot ->
-        Triple(showExitIp == true, builtin != false, onBoot)
+    ) { showExitIp, builtin, lan, onBoot ->
+        Switches(showExitIp == true, builtin != false, lan == true, onBoot)
     }
 
     val uiState: StateFlow<SettingsUiState> = combine(
@@ -86,13 +98,14 @@ class SettingsViewModel(
         checking,
         update,
         theme.mode,
-    ) { (app, engine), (showExitIp, builtin, onBoot), isChecking, newer, mode ->
+    ) { (app, engine), switches, isChecking, newer, mode ->
         SettingsUiState(
             appVersion = app,
             engineVersion = engine,
-            showExitIp = showExitIp,
-            builtinDns = builtin,
-            startOnBoot = onBoot,
+            showExitIp = switches.showExitIp,
+            builtinDns = switches.builtinDns,
+            lanShare = switches.lanShare,
+            startOnBoot = switches.startOnBoot,
             themeMode = mode,
             checkingForUpdate = isChecking,
             update = newer,
@@ -104,11 +117,16 @@ class SettingsViewModel(
         viewModelScope.launch {
             builtinDns.applyFailures.collect { _events.tryEmit(SettingsEvent.BuiltinDnsFailed(it)) }
         }
+        viewModelScope.launch {
+            lanShare.applyFailures.collect { _events.tryEmit(SettingsEvent.LanShareFailed(it)) }
+        }
     }
 
     fun onShowExitIpChange(show: Boolean) = exitIp.set(show)
 
     fun onBuiltinDnsChange(enabled: Boolean) = builtinDns.set(enabled)
+
+    fun onLanShareChange(enabled: Boolean) = lanShare.set(enabled)
 
     fun onThemeModeChange(mode: ThemeMode) = theme.set(mode)
 
