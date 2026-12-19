@@ -234,6 +234,10 @@
     <string name="settings_builtin_dns">\u200FDNS داخلی</string>
     <string name="settings_builtin_dns_desc">به‌جای سرورهای DNS پروفایل، از 119.29.29.29 و 223.5.5.5 روی TCP استفاده می‌شود</string>
     <string name="settings_builtin_dns_failed">تغییر DNS ناموفق بود: \u2068%1$s\u2069</string>
+    <string name="settings_lan_share">اشتراک‌گذاری در شبکه محلی</string>
+    <string name="settings_lan_share_desc">به دستگاه‌های دیگر این Wi-Fi اجازه دهید از طریق این گوشی پروکسی شوند (SOCKS5/HTTP، پورت 2080)</string>
+    <string name="settings_lan_share_on">در %1$s:2080 اشتراک‌گذاری می‌شود — این را به‌عنوان پروکسی SOCKS5/HTTP در دستگاه دیگر وارد کنید</string>
+    <string name="settings_lan_share_failed">تغییر اشتراک‌گذاری در شبکه محلی ناموفق بود: %1$s</string>
     <string name="settings_show_exit_ip">نمایش آی‌پی خروجی</string>
     <string name="settings_show_exit_ip_desc">آی‌پی عمومی شما را در صفحهٔ خانه از طریق ip.sb یا ipwho.is یا ipinfo.io بررسی می‌کند</string>
     <string name="settings_start_on_boot">اجرا هنگام روشن شدن</string>

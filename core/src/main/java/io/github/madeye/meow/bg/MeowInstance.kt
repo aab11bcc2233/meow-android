@@ -9,6 +9,7 @@ import io.github.madeye.meow.core.MeowCore
 import io.github.madeye.meow.database.ClashProfile
 import io.github.madeye.meow.preference.ApiSecretStore
 import io.github.madeye.meow.preference.BuiltinDnsStore
+import io.github.madeye.meow.preference.LanShareStore
 import io.github.madeye.meow.preference.RouteModeStore
 import io.github.madeye.meow.traffic.TrafficNetwork
 import java.time.Instant
@@ -100,12 +101,14 @@ class MeowInstance(val profile: ClashProfile) {
         val routeMode = RouteModeStore.default.load()?.wire.orEmpty()
         // Settings' "Built-in DNS" switch; off follows the profile's `dns:`.
         val builtinDns = BuiltinDnsStore.default.load()
+        // Settings' "LAN sharing" switch; off (the default) opens no listener.
+        val lanShare = LanShareStore.default.load()
         // A fresh secret per start, so no other app on the device can use the
         // API; a profile that sets `secret:` keeps its own instead.
         // Before the start, so the traffic ledger counts days in the
         // device's zone from its first flush.
         pushTimeZone()
-        val result = MeowCore.nativeStartEngine("127.0.0.1:9090", ApiSecretStore.mint(), routeMode, builtinDns)
+        val result = MeowCore.nativeStartEngine("127.0.0.1:9090", ApiSecretStore.mint(), routeMode, builtinDns, lanShare)
         if (result != 0) {
             throw RuntimeException("Failed to start engine: ${MeowCore.nativeGetLastError()}")
         }
@@ -114,6 +117,10 @@ class MeowInstance(val profile: ClashProfile) {
         val flipped = BuiltinDnsStore.default.load()
         if (flipped != builtinDns && MeowCore.nativeSetBuiltinDns(flipped) != 0) {
             Timber.w("MeowInstance: built-in DNS switch: ${MeowCore.nativeGetLastError()}")
+        }
+        val lanFlipped = LanShareStore.default.load()
+        if (lanFlipped != lanShare && MeowCore.nativeSetLanShare(lanFlipped) != 0) {
+            Timber.w("MeowInstance: LAN sharing switch: ${MeowCore.nativeGetLastError()}")
         }
         val meter = NetworkTrafficMeter(startedAt = System.currentTimeMillis())
         var outbound: Network? = null

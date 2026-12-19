@@ -14,8 +14,16 @@ object MeowCore {
      * [mode] overrides the config's `mode:` (`rule`/`global`/`direct`); empty keeps it.
      * [builtinDns] drops the profile's DNS upstreams for the built-in pool;
      * [nativeSetBuiltinDns] flips it on the running engine.
+     * [lanShare] additionally listens for SOCKS5/HTTP on `0.0.0.0:2080`
+     * for other devices on the Wi-Fi; [nativeSetLanShare] flips it live.
      */
-    external fun nativeStartEngine(addr: String, secret: String, mode: String, builtinDns: Boolean): Int
+    external fun nativeStartEngine(
+        addr: String,
+        secret: String,
+        mode: String,
+        builtinDns: Boolean,
+        lanShare: Boolean,
+    ): Int
 
     /**
      * Puts the running engine on the built-in pool ([builtinDns]) or the
@@ -24,6 +32,13 @@ object MeowCore {
      * the engine keeps the one it had.
      */
     external fun nativeSetBuiltinDns(builtinDns: Boolean): Int
+
+    /**
+     * Starts or stops the LAN-sharing listener on the running engine,
+     * without a restart. 0 when applied or no engine runs; -1 with
+     * [nativeGetLastError] set when the listener could not bind.
+     */
+    external fun nativeSetLanShare(lanShare: Boolean): Int
 
     /** The running engine's API secret; empty when it is stopped or has none. */
     external fun nativeApiSecret(): String?

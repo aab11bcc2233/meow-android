@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -65,6 +66,7 @@ fun SettingsScreen(
     onPerAppProxy: () -> Unit,
     onShowExitIpChange: (Boolean) -> Unit,
     onBuiltinDnsChange: (Boolean) -> Unit,
+    onLanShareChange: (Boolean) -> Unit,
     onStartOnBootChange: (Boolean) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onCheckForUpdates: () -> Unit,
@@ -73,6 +75,7 @@ fun SettingsScreen(
 ) {
     val unavailable = stringResource(R.string.settings_version_unavailable)
     var themeDialog by remember { mutableStateOf(false) }
+    val lanIp = remember(state.lanShare) { if (state.lanShare) lanAddress() else null }
 
     Column(
         modifier = modifier
@@ -153,6 +156,23 @@ fun SettingsScreen(
                 checked = state.builtinDns,
                 onCheckedChange = onBuiltinDnsChange,
                 modifier = Modifier.testTag("settings_builtin_dns"),
+            )
+            HorizontalDivider(color = MaterialTheme.meow.border)
+            // Off by default: on, every device on the Wi-Fi can proxy
+            // through this phone, so the subtitle names the address to
+            // fill in on the other device.
+            SwitchRow(
+                icon = Icons.Filled.Share,
+                title = stringResource(R.string.settings_lan_share),
+                subtitle = if (state.lanShare) {
+                    lanIp?.let { stringResource(R.string.settings_lan_share_on, it) }
+                        ?: stringResource(R.string.settings_lan_share_desc)
+                } else {
+                    stringResource(R.string.settings_lan_share_desc)
+                },
+                checked = state.lanShare,
+                onCheckedChange = onLanShareChange,
+                modifier = Modifier.testTag("settings_lan_share"),
             )
             HorizontalDivider(color = MaterialTheme.meow.border)
             // The subtitle names the services: every check sends them the
@@ -312,4 +332,24 @@ private fun InfoRow(
             textAlign = TextAlign.End,
         )
     }
+}
+
+/**
+ * The phone's Wi-Fi/ethernet IPv4 address, for the LAN-sharing subtitle.
+ * The VPN's own TUN interface is skipped by name, so this never shows
+ * the tunnel address other devices cannot reach.
+ */
+private fun lanAddress(): String? = try {
+    java.net.NetworkInterface.getNetworkInterfaces().asSequence()
+        .filter { it.isUp && !it.isLoopback }
+        .filter { iface ->
+            val name = iface.name.lowercase()
+            name.startsWith("wlan") || name.startsWith("eth") || name.startsWith("ap")
+        }
+        .flatMap { it.inetAddresses.asSequence() }
+        .filterIsInstance<java.net.Inet4Address>()
+        .firstOrNull { it.isSiteLocalAddress }
+        ?.hostAddress
+} catch (_: Exception) {
+    null
 }

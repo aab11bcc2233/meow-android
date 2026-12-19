@@ -223,6 +223,10 @@
     <string name="settings_builtin_dns">ပါဝင်ပြီးသား DNS</string>
     <string name="settings_builtin_dns_desc">ပရိုဖိုင်၏ DNS ဆာဗာများအစား TCP ဖြင့် 119.29.29.29 နှင့် 223.5.5.5 ကို သုံးသည်</string>
     <string name="settings_builtin_dns_failed">DNS ပြောင်း၍ မရပါ: %1$s</string>
+    <string name="settings_lan_share">LAN မျှဝေခြင်း</string>
+    <string name="settings_lan_share_desc">ဤ Wi-Fi ပေါ်ရှိ အခြားစက်များကို ဤဖုန်းမှတစ်ဆင့် ပရောက်စီသုံးခွင့်ပြုသည် (SOCKS5/HTTP၊ ပို့ 2080)</string>
+    <string name="settings_lan_share_on">%1$s:2080 တွင် မျှဝေနေသည် — အခြားစက်တွင် SOCKS5/HTTP ပရောက်စီအဖြစ် ဤလိပ်စာကို ထည့်ပါ</string>
+    <string name="settings_lan_share_failed">LAN မျှဝေခြင်းကို ပြောင်း၍ မရပါ: %1$s</string>
     <string name="settings_show_exit_ip">ထွက်ပေါက် IP ပြရန်</string>
     <string name="settings_show_exit_ip_desc">သင့် Public IP ကို ip.sb၊ ipwho.is သို့မဟုတ် ipinfo.io မှတစ်ဆင့် ရှာဖွေပြီး ပင်မတွင် ပြသည်</string>
     <string name="settings_start_on_boot">စက်ဖွင့်ချိန်တွင် စတင်ရန်</string>

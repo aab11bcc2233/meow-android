@@ -17,6 +17,7 @@ import io.github.madeye.meow.net.IpGeoLookup
 import io.github.madeye.meow.net.ProxyProber
 import io.github.madeye.meow.preference.ApiSecretStore
 import io.github.madeye.meow.preference.BuiltinDnsPreference
+import io.github.madeye.meow.preference.LanSharePreference
 import io.github.madeye.meow.preference.ExitIpPreference
 import io.github.madeye.meow.preference.RouteModeStore
 import io.github.madeye.meow.preference.ThemeModePreference
@@ -99,6 +100,9 @@ object AppGraph {
     val showExitIp: ExitIpPreference by lazy { ExitIpPreference(scope) }
     val builtinDns: BuiltinDnsPreference by lazy {
         BuiltinDnsPreference(scope) { vpn.applyBuiltinDns(it) }
+    }
+    val lanShare: LanSharePreference by lazy {
+        LanSharePreference(scope) { vpn.applyLanShare(it) }
     }
     val exitIpLookup: ExitIpLookup by lazy { ExitIpLookup() }
     val ipGeoLookup: IpGeoLookup by lazy { IpGeoLookup { MeowInstance.homeDir(appContext) } }
@@ -205,6 +209,7 @@ object AppGraph {
                     appVersions,
                     showExitIp,
                     builtinDns,
+                    lanShare,
                     themeMode,
                     startOnBoot,
                     // Null in the Play build, which may only update through

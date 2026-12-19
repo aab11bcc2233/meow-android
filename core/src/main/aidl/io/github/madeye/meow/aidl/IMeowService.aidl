@@ -23,6 +23,11 @@ interface IMeowService {
     // then or when no VPN runs, else why the engine kept the DNS it had.
     String setBuiltinDns(boolean enabled);
 
+    // Settings' "LAN sharing" switch, applied to the running engine (see
+    // the FFI crate's src/lan_share.rs). Blocks until it is; returns null
+    // then or when no VPN runs, else why the listener did not follow.
+    String setLanShare(boolean enabled);
+
     // The running session's start time and its traffic per kind of network;
     // null while no engine is up.
     SessionStats getSessionStats();

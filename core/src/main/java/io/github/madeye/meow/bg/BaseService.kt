@@ -179,6 +179,14 @@ object BaseService {
             else -> MeowCore.nativeGetLastError()
         }
 
+        // Same binder-thread reasoning as setBuiltinDns: binding the
+        // listener can wait out an engine start in progress.
+        override fun setLanShare(enabled: Boolean): String? = when {
+            data?.meowInstance == null -> null
+            MeowCore.nativeSetLanShare(enabled) == 0 -> null
+            else -> MeowCore.nativeGetLastError()
+        }
+
         // On the binder thread: two counter reads, nothing that blocks.
         override fun getSessionStats(): SessionStats? = data?.meowInstance?.sessionStats()
 

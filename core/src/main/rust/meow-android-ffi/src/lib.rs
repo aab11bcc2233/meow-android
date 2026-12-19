@@ -16,6 +16,7 @@
 mod diagnostics;
 mod engine;
 mod ip_info;
+mod lan_share;
 mod live_dns;
 mod logbook;
 mod logging;
@@ -91,6 +92,8 @@ pub(crate) struct EngineState {
     /// The API's providers: a network switch resets the sessions of their
     /// proxies too, as no group may reach them (`outbound`).
     pub(crate) proxy_providers: Arc<DashMap<String, Arc<ProxyProvider>>>,
+    /// Settings' "LAN sharing" listener (see `lan_share`).
+    pub(crate) lan_share: lan_share::LanShare,
     _handles: Vec<tokio::task::JoinHandle<()>>,
 }
 
@@ -213,6 +216,7 @@ fn start_engine(
     secret: Option<String>,
     mode: Option<TunnelMode>,
     dns: engine::DnsUpstreams,
+    lan_share: bool,
 ) -> i32 {
     logging::bridge_log("start_engine: acquiring ENGINE lock");
     let mut engine = ENGINE.lock();
@@ -222,7 +226,7 @@ fn start_engine(
     }
 
     let rt = get_runtime();
-    match rt.block_on(async { start_engine_async(external_controller, secret, mode, dns).await }) {
+    match rt.block_on(async { start_engine_async(external_controller, secret, mode, dns, lan_share).await }) {
         Ok(state) => {
             logging::bridge_log("start_engine: engine started successfully");
             *engine = Some(state);
@@ -244,6 +248,7 @@ async fn start_engine_async(
     secret: Option<String>,
     mode: Option<TunnelMode>,
     dns: engine::DnsUpstreams,
+    lan_share: bool,
 ) -> Result<EngineState, anyhow::Error> {
     install_tracing_subscriber();
 
@@ -455,7 +460,16 @@ async fn start_engine_async(
     // No SOCKS5 / HTTP loopback listener — tun2socks dispatches every flow
     // through `meow_tunnel::tcp::handle_tcp` in-process (same path as
     // meow-ios). The `listeners.*` block in user configs is intentionally
-    // ignored on Android.
+    // ignored on Android. The one exception is Settings' opt-in "LAN
+    // sharing" switch (see `lan_share`): off by default, and the profile's
+    // `authentication:` / `lan-allowed-ips` still guard it.
+    let mut lan_share_listener = lan_share::LanShare::new(
+        tunnel.clone(),
+        Arc::clone(&config.auth),
+        Arc::clone(&config.listeners.lan_acl),
+        config.listeners.tcp_keepalive,
+    );
+    lan_share_listener.set(lan_share).await?;
 
     logging::bridge_log(&format!(
         "start_engine_async: all tasks spawned, handles={}",
@@ -469,6 +483,7 @@ async fn start_engine_async(
         tun_ipv6,
         live_dns,
         proxy_providers,
+        lan_share: lan_share_listener,
         _handles: handles,
     })
 }
@@ -545,6 +560,7 @@ pub extern "system" fn Java_io_github_madeye_meow_core_MeowCore_nativeStartEngin
     secret: JString,
     mode: JString,
     builtin_dns: jboolean,
+    lan_share: jboolean,
 ) -> jint {
     let addr_str: String = env.get_string(&addr).map(|s| s.into()).unwrap_or_default();
     let secret_str: String = env
@@ -557,6 +573,7 @@ pub extern "system" fn Java_io_github_madeye_meow_core_MeowCore_nativeStartEngin
         Some(secret_str),
         parse_mode_override(&mode_str),
         dns_upstreams(builtin_dns),
+        lan_share != JNI_FALSE,
     )
 }
 
@@ -582,6 +599,26 @@ pub extern "system" fn Java_io_github_madeye_meow_core_MeowCore_nativeSetBuiltin
         Ok(()) => 0,
         Err(e) => {
             logging::bridge_log(&format!("nativeSetBuiltinDns: ERROR: {e:#}"));
+            set_error(format!("{e:#}"));
+            -1
+        }
+    }
+}
+
+/// Applies Settings' "LAN sharing" switch to the running engine, keeping
+/// the VPN up (see `lan_share`). Returns 0 when it is applied or nothing
+/// is running, -1 with `nativeGetLastError` set when the listener could
+/// not bind (e.g. the port is taken).
+#[no_mangle]
+pub extern "system" fn Java_io_github_madeye_meow_core_MeowCore_nativeSetLanShare(
+    _env: JNIEnv,
+    _class: JClass,
+    lan_share: jboolean,
+) -> jint {
+    match lan_share::switch(lan_share != JNI_FALSE) {
+        Ok(()) => 0,
+        Err(e) => {
+            logging::bridge_log(&format!("nativeSetLanShare: ERROR: {e:#}"));
             set_error(format!("{e:#}"));
             -1
         }
@@ -622,13 +659,14 @@ fn stop_engine() {
     // Under the lock: a start or a DNS switch (`live_dns`) still running
     // would otherwise install its resolver after this.
     *DNS_RESOLVER.write() = None;
-    if let Some(state) = engine.take() {
+    if let Some(mut state) = engine.take() {
         // What the connections carried since the last minute's flush, while
         // the tunnel still holds them.
         meow_common::traffic_ledger::flush();
         // Ends the tun2socks UDP reply readers now rather than at their next
         // idle check.
         state.tunnel.close_all_udp_sessions();
+        state.lan_share.stop();
         for handle in state._handles {
             handle.abort();
         }

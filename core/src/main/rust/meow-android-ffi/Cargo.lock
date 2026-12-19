@@ -1870,8 +1870,10 @@ dependencies = [
  "meow-common",
  "meow-config",
  "meow-dns",
+ "meow-listener",
  "meow-proxy",
  "meow-transport",
+ "meow-trie",
  "meow-tunnel",
  "mimalloc",
  "nix",
@@ -2039,6 +2041,26 @@ dependencies = [
  "tokio-boring",
  "tracing",
  "windows-sys 0.60.2",
+]
+
+[[package]]
+name = "meow-listener"
+version = "0.32.0"
+source = "git+https://github.com/meow-rs/meow-rs.git?tag=v0.32.0#1409ded27b5c4c61ef68e96b4387102c9fc995d8"
+dependencies = [
+ "base64",
+ "bytes",
+ "libc",
+ "meow-common",
+ "meow-proxy",
+ "meow-trie",
+ "meow-tunnel",
+ "parking_lot",
+ "smallvec",
+ "smol_str",
+ "socket2",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]
