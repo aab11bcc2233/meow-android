@@ -226,7 +226,9 @@ fn start_engine(
     }
 
     let rt = get_runtime();
-    match rt.block_on(async { start_engine_async(external_controller, secret, mode, dns, lan_share).await }) {
+    match rt.block_on(async {
+        start_engine_async(external_controller, secret, mode, dns, lan_share).await
+    }) {
         Ok(state) => {
             logging::bridge_log("start_engine: engine started successfully");
             *engine = Some(state);
