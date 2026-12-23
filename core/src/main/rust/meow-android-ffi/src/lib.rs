@@ -451,6 +451,9 @@ async fn start_engine_async(
             config.provider_dialer_registry.clone(),
             // Android has no NTP supervisor to reconcile on API commits.
             None,
+            // Shared with the LAN-sharing listener so API PATCH/PUT of
+            // lan-allowed-ips reaches it (added in meow-rs 0.33.x).
+            Arc::clone(&config.listeners.lan_acl_slot),
         );
         handles.push(tokio::spawn(async move {
             if let Err(e) = api_server.run().await {
