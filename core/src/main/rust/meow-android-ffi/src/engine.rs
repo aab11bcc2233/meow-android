@@ -145,6 +145,16 @@ fn strip(yaml: &str, upstreams: DnsUpstreams) -> Result<(String, Option<serde_ya
         if !m.contains_key(&notes) {
             m.insert(notes, serde_yaml::Value::Bool(true));
         }
+        // meow-rs 0.33.x defaults `allow-inbound-loopback` to false,
+        // which blocks non-loopback inbound clients (the LAN-sharing
+        // listener's whole audience) from DIRECT-dialing loopback /
+        // link-local / host-local targets. 0.32.0 had no such guard;
+        // default it on to keep LAN sharing's existing reach, and let
+        // a profile opt out explicitly.
+        let loopback = serde_yaml::Value::String("allow-inbound-loopback".into());
+        if !m.contains_key(&loopback) {
+            m.insert(loopback, serde_yaml::Value::Bool(true));
+        }
     }
     let stripped = serde_yaml::to_string(&doc).context("serializing stripped config YAML")?;
     Ok((stripped, profile_dns))

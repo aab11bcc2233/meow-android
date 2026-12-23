@@ -18,6 +18,12 @@ needless_return = "allow"
 missing_const_for_thread_local = "allow"
 
 [dependencies]
+# meow-rs is pinned by rev to the fork aab11bcc2233/meow-rs (upstream
+# a32fc9b, post-v0.33.1, plus a local `fake-ip-filter-mode: rule`
+# implementation upstream does not have yet). Bump the rev on every
+# meow-* line together; revert to the upstream tag once rule mode lands
+# upstream.
+#
 # Full upstream protocol set (mirrors meow-app's `full` bundle):
 # ss (+simple-obfs / v2ray-plugin, and the shadow-tls / restls / jls /
 # gost-plugin plugins, each its own feature since meow-rs v0.28.0), trojan,
@@ -31,16 +37,16 @@ missing_const_for_thread_local = "allow"
 # uTLS fingerprints built in; hysteria2's quiche links the same copy).
 # boring-sys vendors BoringSSL (~few MB per ABI, needs cmake + NDK C++ at
 # build time).
-meow-tunnel = { git = "https://github.com/meow-rs/meow-rs.git", tag = "v0.32.0" }
-meow-config = { git = "https://github.com/meow-rs/meow-rs.git", tag = "v0.32.0", features = ["ss", "trojan", "vless", "vless-vision", "vless-encryption", "vmess", "snell", "hysteria2", "anytls", "ech-tls-tunnel", "mux", "kcptun", "shadow-tls", "restls", "jls", "gost-plugin"] }
-meow-dns = { git = "https://github.com/meow-rs/meow-rs.git", tag = "v0.32.0" }
-meow-api = { git = "https://github.com/meow-rs/meow-rs.git", tag = "v0.32.0" }
+meow-tunnel = { git = "https://github.com/aab11bcc2233/meow-rs.git", rev = "f758cedb9a743535c67e19434aed86b02cf6937b" }
+meow-config = { git = "https://github.com/aab11bcc2233/meow-rs.git", rev = "f758cedb9a743535c67e19434aed86b02cf6937b", features = ["ss", "trojan", "vless", "vless-vision", "vless-encryption", "vmess", "snell", "hysteria2", "anytls", "ech-tls-tunnel", "mux", "kcptun", "shadow-tls", "restls", "jls", "gost-plugin"] }
+meow-dns = { git = "https://github.com/aab11bcc2233/meow-rs.git", rev = "f758cedb9a743535c67e19434aed86b02cf6937b" }
+meow-api = { git = "https://github.com/aab11bcc2233/meow-rs.git", rev = "f758cedb9a743535c67e19434aed86b02cf6937b" }
 # Only the mixed listener, for Settings' opt-in LAN sharing switch
 # (src/lan_share.rs); the profile's own listener ports stay stripped.
-meow-listener = { git = "https://github.com/meow-rs/meow-rs.git", tag = "v0.32.0", features = ["listener-mixed"] }
-meow-common = { git = "https://github.com/meow-rs/meow-rs.git", tag = "v0.32.0", features = ["logbook", "traffic-ledger"] }
-meow-transport = { git = "https://github.com/meow-rs/meow-rs.git", tag = "v0.32.0", features = ["tls", "ws", "grpc", "h2", "httpupgrade", "xhttp", "reality"] }
-meow-proxy = { git = "https://github.com/meow-rs/meow-rs.git", tag = "v0.32.0", features = ["ss", "trojan", "vless", "vless-vision", "vless-encryption", "vmess", "snell", "hysteria2", "anytls", "ech-tls-tunnel", "mux", "kcptun", "shadow-tls", "restls", "jls", "gost-plugin", "public-suffix"] }
+meow-listener = { git = "https://github.com/aab11bcc2233/meow-rs.git", rev = "f758cedb9a743535c67e19434aed86b02cf6937b", features = ["listener-mixed"] }
+meow-common = { git = "https://github.com/aab11bcc2233/meow-rs.git", rev = "f758cedb9a743535c67e19434aed86b02cf6937b", features = ["logbook", "traffic-ledger"] }
+meow-transport = { git = "https://github.com/aab11bcc2233/meow-rs.git", rev = "f758cedb9a743535c67e19434aed86b02cf6937b", features = ["tls", "ws", "grpc", "h2", "httpupgrade", "xhttp", "reality"] }
+meow-proxy = { git = "https://github.com/aab11bcc2233/meow-rs.git", rev = "f758cedb9a743535c67e19434aed86b02cf6937b", features = ["ss", "trojan", "vless", "vless-vision", "vless-encryption", "vmess", "snell", "hysteria2", "anytls", "ech-tls-tunnel", "mux", "kcptun", "shadow-tls", "restls", "jls", "gost-plugin", "public-suffix"] }
 
 # Explicit pin (transitive through meow-tunnel; surfaced here because
 # engine startup builds DashMap<String, Arc<ProxyProvider>> for ApiServer::new
@@ -120,6 +126,6 @@ lwip = { git = "https://github.com/madeye/lwip", rev = "dab00c540cf0606fee14ddd9
 
 [dev-dependencies]
 # A bare Tunnel for the LAN-sharing toggle tests.
-meow-trie = { git = "https://github.com/meow-rs/meow-rs.git", tag = "v0.32.0" }
+meow-trie = { git = "https://github.com/aab11bcc2233/meow-rs.git", rev = "f758cedb9a743535c67e19434aed86b02cf6937b" }
 async-trait = "0.1"
 smol_str = "0.3"
